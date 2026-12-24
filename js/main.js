@@ -1,0 +1,133 @@
+import { COUNTRIES, WORKS, ORBIT, JOBS } from './data.js';
+import CUTS from './cuts.js';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches;
+const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+let lang = 'ar'; const t = (ar, en) => lang === 'ar' ? ar : en, byId = id => WORKS.find(w => w.id === id), use = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const time = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+$$('[data-en]').forEach(e => e.dataset.ar = e.textContent);
+
+/* ---------- paper cut-outs: a picture on a hand-cut red outline that is re-cut a few times a second ---------- */
+const cut = n => { const c = CUTS[n]; return `<svg class="cut" viewBox="0 0 ${c.w} ${c.h}" aria-hidden="true">${c.p.map((p, i) => `<polygon points="${p}"${i ? '' : ' class="on"'}/>`).join('')}${c.art ? `<polygon class="face" points="${c.fill}"/>${c.art}` : `<image href="cut/${n}.webp" width="${c.w}" height="${c.h}"/>`}</svg>` };
+const seen = new Set(), eye = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+const watchCuts = () => { seen.clear(); eye.disconnect(); $$('.cut').forEach(c => eye.observe(c)) };
+let frame = 0; if (!calm) setInterval(() => { frame = (frame + 1) % 3; seen.forEach(c => c.querySelectorAll('polygon:not(.face)').forEach((p, i) => p.classList.toggle('on', i === frame))) }, 210);
+$$('[data-cut]').forEach(e => e.innerHTML = cut(e.dataset.cut));
+
+/* ---------- the photo in its selection box: drag it, or pull a handle ---------- */
+const pick = $('#pick'), stage = pick.parentElement, box = { x: 0, y: 0, s: 1 };
+const place = () => { pick.style.transform = `translate(${box.x}px,${box.y}px)`; pick.style.width = `${box.s * 100}%`; $('#size').textContent = `${Math.round(560 * box.s)} × ${Math.round(1150 * box.s)}` };
+pick.addEventListener('pointerdown', e => {
+  const h = e.target.dataset.h; if (!h && e.pointerType !== 'mouse') return; e.preventDefault(); pick.setPointerCapture(e.pointerId);
+  const a = { ...box }, W = stage.clientWidth, H = W * 1150 / 560;
+  const move = m => {
+    const dx = m.clientX - e.clientX, dy = m.clientY - e.clientY;
+    if (!h) { box.x = a.x + dx; box.y = a.y + dy } else {
+      const gx = h.includes('e') ? dx / W : h.includes('w') ? -dx / W : null, gy = h.includes('s') ? dy / H : h.includes('n') ? -dy / H : null;
+      box.s = Math.max(.35, Math.min(1.5, a.s + (gx === null ? gy : gy === null ? gx : (gx + gy) / 2))); const d = box.s - a.s;
+      box.x = a.x - (h.includes('w') ? d * W : h.includes('e') ? 0 : d * W / 2); box.y = a.y - (h.includes('n') ? d * H : h.includes('s') ? 0 : d * H / 2);
+    } place();
+  };
+  const end = () => { pick.removeEventListener('pointermove', move); pick.removeEventListener('pointerup', end); pick.removeEventListener('pointercancel', end) };
+  pick.addEventListener('pointermove', move); pick.addEventListener('pointerup', end); pick.addEventListener('pointercancel', end);
+});
+pick.addEventListener('dblclick', () => { Object.assign(box, { x: 0, y: 0, s: 1 }); place() }); place();
+// the figure in the box: 48 pictures of one full turn, drawn 12 times a second like stop motion
+if (!calm) (async () => {
+  const c = $('#spin'), g = c.getContext('2d'); if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+  const shots = await Promise.all(Array.from({ length: 48 }, async (_, i) => { const m = new Image(); m.src = `cut/spin/${String(i).padStart(2, '0')}.webp?v=2`; await m.decode(); return m })).catch(() => null); if (!shots) return;
+  let f = 0, on = false; new IntersectionObserver(es => on = es.at(-1).isIntersecting).observe(c);
+  const draw = () => { g.clearRect(0, 0, 440, 904); g.drawImage(shots[f], 0, 0) }; draw(); pick.classList.add('spin');
+  setInterval(() => { if (on) { f = (f + 1) % 48; draw() } }, 1000 / 12);
+})();
+// the small cut-outs can be moved around too
+document.addEventListener('pointerdown', e => {
+  const c = e.pointerType === 'mouse' && e.target.closest('.cut-box'); if (!c) return; e.preventDefault(); const [ax, ay] = (c.dataset.at || '0,0').split(',').map(Number);
+  const move = m => { const x = ax + m.clientX - e.clientX, y = ay + m.clientY - e.clientY; c.dataset.at = `${x},${y}`; c.style.translate = `${x}px ${y}px` }, end = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', end) };
+  addEventListener('pointermove', move); addEventListener('pointerup', end);
+});
+
+/* ---------- hello ---------- */
+const TOOLS = [['Pr', 'Premiere Pro', '#00005B', '#9999FF'], ['Ae', 'After Effects', '#00005B', '#CF96FD'], ['Ps', 'Photoshop', '#001E36', '#31A8FF'], ['Ai', 'Illustrator', '#330000', '#FF9A00'], ['Lr', 'Lightroom', '#001E36', '#8FD0FF'], ['Da', 'DaVinci Resolve', '#26262B', '#F2C14E'], ['Cc', 'CapCut', '#111', '#fff'], ['Cl', 'Claude', '#C8623F', '#fff'], ['Gp', 'ChatGPT', '#111', '#fff'], ['Gm', 'Gemini', '#2A4FD0', '#fff'], ['Fl', 'Google Flow', '#26262B', '#8FE3C4'], ['Mg', 'Magnific', '#F7F7F5', '#161617'], ['En', 'Envato AI', '#1F4D2B', '#9BE564'], ['El', 'ElevenLabs', '#F7F7F5', '#161617']]
+  .map(([s, n, b, c]) => `<li style="--b:${b};--c:${c}" aria-label="${n}">${s}<span aria-hidden="true">${n}</span></li>`);
+$('#tools').innerHTML = TOOLS.slice(0, 7).join(''); $('#ai-tools').innerHTML = TOOLS.slice(7).join('');
+const drawJobs = () => $('#jobs').innerHTML = JOBS.map(j => `<li${j.to ? '' : ' class="now"'}><p class="when">${t(j.tar, j.ten)}</p><div><h3>${j.name}</h3><p>${t(j.rar, j.ren)}</p></div><ul>${(lang === 'ar' ? j.lar : j.len).map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('');
+const drawName = () => { const one = `<span>${t('حازم علاء الدين', 'HAZEM ALAA ELDIN')}${use('clap')}${use('scissors')}${use('curve')}</span>`; $('#run').innerHTML = one.repeat(4) };
+
+/* ---------- work ---------- */
+const CATS = { all: ['الكل', 'All'], motion: ['موشن جرافيك', 'Motion'], ai: ['ذكاء اصطناعي و3D', 'AI and 3D'], medical: ['طبي', 'Medical'], brand: ['شركات وبراندات', 'Brands'], youtube: ['يوتيوب', 'YouTube'] };
+const order = [...ORBIT, ...WORKS.map(w => w.id).filter(i => !ORBIT.includes(i))].map(byId), tall = order.filter(w => !w.yt), wide = order.filter(w => w.yt);
+const films = [...tall.slice(0, 5), wide[0], ...tall.slice(5, 11), wide[1], ...tall.slice(11)], wall = $('#wall'); let cat = 'all', live = null;
+const shown = () => films.filter(w => cat === 'all' || w.cat === cat), TILT = [-3.2, 2.1, -1.4, 3, -2.3, 1.6, -3.6, 2.6];
+function drawWork() {
+  live = null; $('#filters').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${t(...v)}</button>`).join('');
+  wall.innerHTML = shown().map((w, i) => `<button type="button" class="pola${w.yt ? ' wide' : ''}${i % 4 === 1 ? ' tape' : ''}" data-id="${w.id}" style="--r:${TILT[i % 8] * (w.yt ? .5 : 1)}deg;--t:${TILT[(i + 3) % 8] * 2}deg"><span class="ph"><img src="work/${w.id}.jpg" alt="" loading="lazy"></span><b>${t(w.ar, w.en)}</b><small>${w.client}</small></button>`).join('')
+    + (cat === 'all' ? `<div class="more"><strong dir="ltr">200+</strong><div class="cut-box">${cut('star')}</div><p>${t('فيديو منذ أغسطس 2026، وهذه عشرون منها.', 'videos since August 2026. These are twenty of them.')}</p></div>` : '');
+  if (cat === 'all') wall.insertBefore(wall.lastElementChild, wall.children[wall.children.length - 2]); // the count stands in the middle of the last row
+  if (touch) $$('.pola', wall).forEach(x => near.observe(x)); watchCuts();
+}
+function play(b) {
+  if (b === live) return; if (live) { live.classList.remove('live'); $('video', live)?.remove() } live = b; if (!b) return; b.classList.add('live'); const w = byId(b.dataset.id);
+  if (!w.yt && !calm) $('.ph', b).append(Object.assign(document.createElement('video'), { src: `work/${w.id}-loop.mp4`, muted: true, loop: true, playsInline: true, autoplay: true }));
+}
+const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) play(e.target); else if (e.target === live) play(null) }), { rootMargin: '-42% 0px -42% 0px' });
+wall.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') play(e.target.closest('.pola')) });
+wall.addEventListener('pointerleave', () => { if (!touch) play(null) }); wall.addEventListener('focusin', e => play(e.target.closest('.pola')));
+wall.onclick = e => { const b = e.target.closest('.pola'); if (b) open(byId(b.dataset.id), shown()) };
+$('#filters').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; drawWork(); $(`[data-cat=${cat}]`).focus({ preventScroll: true }) } };
+
+/* ---------- services, clients ---------- */
+// every service is a word that does what it says. The copies are whole words, clipped, so Arabic letters stay joined
+const DOES = [
+  ['cutting', 'المونتاج', 'Editing', 'ريلز وإعلانات وبودكاست وأفلام شركات.', 'Reels, ads, podcasts and corporate films.', 'ريلز وإعلانات وبودكاست', 'Reels, ads, podcasts'], ['moving', 'الموشن', 'Motion', 'نصوص عربية وإنجليزية وفيديوهات شرح ولوجوهات متحركة.', 'Arabic and English type, explainers and logo reveals.', 'نصوص ولوجوهات متحركة', 'Type and logo reveals'],
+  ['solid', '3D وAI', 'AI and 3D', 'شخصيات ومنتجات ومشاهد يصعب تصويرها.', 'Characters, products and scenes that are hard to shoot.', 'شخصيات ومنتجات ومشاهد', 'Characters, products and scenes'], ['grading', 'التلوين', 'Color', 'تصحيح ومطابقة كاميرات ودرجة تناسب البراند.', 'Correction, camera matching and a look that fits the brand.', 'تصحيح ومطابقة كاميرات', 'Correction, matching'],
+  ['sounding', 'الصوت', 'Sound', 'تنقية ومؤثرات ومكساج لسماعات الموبايل.', 'Clean-up, effects and a mix made for phones.', 'تنقية ومؤثرات ومكساج', 'Clean-up, effects, mix'],
+], COPIES = { cutting: 2, moving: 4, grading: 2, solid: 1, sounding: 36 };
+const drawDoes = () => $('#does').innerHTML = DOES.map(([k, ar, en, dar, den, sar, sen]) => `<li><h3 class="fx ${k}" aria-label="${t(ar, en)}">${Array.from({ length: COPIES[k] }, (_, i) => `<span aria-hidden="true" style="--i:${i}">${t(ar, en)}</span>`).join('')}</h3><p class="long">${t(dar, den)}</p><p class="short">${t(sar, sen)}</p></li>`).join('');
+const drawClients = () => $('#lands').innerHTML = COUNTRIES.map(c => `<section class="land"><h3>${use('key')}${t(c.ar, c.en)}</h3>${c.clients[0].photo
+  ? `<div class="one"><img src="logos/${c.clients[0].id}.jpg" alt="" loading="lazy">${c.clients[0].name}</div>`
+  : `<ul class="logos">${c.clients.map(k => `<li><img src="logos/${k.id}.png" width="${k.w}" height="${k.h}" alt="${k.name}" loading="lazy"></li>`).join('')}</ul>`}</section>`).join('');
+
+/* ---------- the ring of films: turns by itself, drag to throw it, click to open ---------- */
+const RING = ['raketbe-services', 'eid-etihad', 'dalia', 'bigo', 'yana', 'chemzar'].map(byId), ring = $('#ring'), orbit = $('#orbit');
+let ang = 0, vel = 0, held = false, moved = 0, ringOn = false, last = 0, goal = null; const TURN = calm ? 0 : -.016;
+const drawRing = () => ring.innerHTML = RING.map((w, i) => `<button type="button" class="poster" data-id="${w.id}" style="--i:${i}" aria-label="${t(w.ar, w.en)}, ${w.client}"><img src="work/${w.id}.jpg" alt="" loading="lazy" draggable="false"><i></i></button>`).join('');
+const spinRing = now => {
+  const dt = Math.min(50, now - last); last = now;
+  if (goal !== null) { ang += (goal - ang) * Math.min(1, dt / 140); if (Math.abs(goal - ang) < .05) ang = goal } else if (!held) { ang += (TURN + vel) * dt; vel *= Math.exp(-dt / 420) }
+  ring.style.setProperty('--a', `${ang}deg`); if (ringOn) requestAnimationFrame(spinRing);
+};
+new IntersectionObserver(es => { const v = es.at(-1).isIntersecting; if (v && !ringOn) { ringOn = true; last = performance.now(); requestAnimationFrame(spinRing) } ringOn = v }).observe(orbit);
+orbit.addEventListener('pointerdown', e => {
+  if (e.button) return; held = true; moved = 0; vel = 0; goal = null; let x = e.clientX, at = performance.now(); const k = 90 / orbit.clientWidth;
+  const move = m => { const d = (m.clientX - x) * k, n = performance.now(); x = m.clientX; moved += Math.abs(d); ang += d; vel = .7 * vel + .3 * d / Math.max(8, n - at); at = n };
+  const end = u => { held = false; if (u.type === 'pointercancel' || performance.now() - at > 90) vel = 0; vel = Math.max(-.6, Math.min(.6, vel)); ['pointermove', 'pointerup', 'pointercancel'].forEach(n => removeEventListener(n, n === 'pointermove' ? move : end)) };
+  addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+});
+orbit.onclick = e => { const b = e.target.closest('.poster'); if (b && moved < 2) open(byId(b.dataset.id), RING); moved = 0 };
+ring.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; const to = -60 * e.target.style.getPropertyValue('--i'); goal = to + 360 * Math.round((ang - to) / 360) });
+ring.addEventListener('focusout', () => goal = null);
+
+/* ---------- a film, opened ---------- */
+const dlg = $('#case'), film = $('#film'); let list = films, cur = null;
+function open(w, from) {
+  cur = w; list = from; play(null); film.className = `film${w.yt ? ' wide' : ''}`;
+  film.innerHTML = w.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.yt}?autoplay=1&rel=0" title="${t(w.ar, w.en)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>` : `<video src="work/${w.id}.mp4" poster="work/${w.id}.jpg" controls playsinline autoplay></video>`;
+  $('#ct').textContent = t(w.ar, w.en); $('#cw').textContent = `${w.client}  ${time(w.dur)}`; $('#cd').textContent = t(w.dar, w.den); if (!dlg.open) dlg.showModal();
+}
+const step = n => open(list[(list.indexOf(cur) + n + list.length) % list.length], list);
+$('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1); $('#shut').onclick = () => dlg.close();
+dlg.addEventListener('close', () => { if (!dlg.open) film.innerHTML = '' });
+
+/* ---------- language, WhatsApp ---------- */
+function setLang(l) {
+  lang = l; root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; $$('[data-en]').forEach(e => e.textContent = l === 'ar' ? e.dataset.ar : e.dataset.en);
+  const b = $('#lang'); b.textContent = l === 'ar' ? 'EN' : 'ع'; b.lang = l === 'ar' ? 'en' : 'ar'; b.setAttribute('aria-label', l === 'ar' ? 'English' : 'العربية');
+  document.title = t('حازم علاء الدين | مونتير وموشن جرافيك', 'Hazem Alaa Eldin | Video editor and motion designer'); $('#pick img').alt = t('حازم علاء الدين', 'Hazem Alaa Eldin');
+  $('#title').setAttribute('aria-label', t('بورتفوليو حازم علاء الدين', 'Portfolio, Hazem Alaa Eldin'));
+  drawJobs(); drawName(); drawDoes(); drawRing(); drawClients(); drawWork();
+}
+$('#lang').onclick = () => { setLang(lang === 'ar' ? 'en' : 'ar'); store.set('p4-lang', lang) };
+$$('[data-wa]').forEach(b => b.onclick = () => window.open('https://wa.me/' + [...atob('OTU5NDg2MjEwMTAy')].reverse().join(''), '_blank', 'noopener'));
+setLang(new URLSearchParams(location.search).has('en') || store.get('p4-lang') === 'en' ? 'en' : 'ar');
