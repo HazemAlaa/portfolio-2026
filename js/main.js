@@ -62,19 +62,51 @@ const films = [...tall.slice(0, 5), wide[0], ...tall.slice(5, 11), wide[1], ...t
 const shown = () => films.filter(w => cat === 'all' || w.cat === cat), TILT = [-3.2, 2.1, -1.4, 3, -2.3, 1.6, -3.6, 2.6];
 function drawWork() {
   live = null; $('#filters').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${t(...v)}</button>`).join('');
-  wall.innerHTML = shown().map((w, i) => `<button type="button" class="pola${w.yt ? ' wide' : ''}${i % 4 === 1 ? ' tape' : ''}" data-id="${w.id}" style="--r:${TILT[i % 8] * (w.yt ? .5 : 1)}deg;--t:${TILT[(i + 3) % 8] * 2}deg"><span class="ph"><img src="work/${w.id}.jpg" alt="" loading="lazy"></span><b>${t(w.ar, w.en)}</b><small>${w.client}</small></button>`).join('')
+  wall.innerHTML = shown().map((w, i) => `<div class="pola${w.yt ? ' wide' : ''}${i % 4 === 1 ? ' tape' : ''}" data-id="${w.id}" style="--r:${TILT[i % 8] * (w.yt ? .5 : 1)}deg;--t:${TILT[(i + 3) % 8] * 2}deg"><button type="button" class="card"><span class="ph"><img src="work/${w.id}.jpg" alt="" loading="lazy"></span><b>${t(w.ar, w.en)}</b><small>${w.client}</small></button>${heart(w)}</div>`).join('')
     + (cat === 'all' ? `<div class="more"><strong dir="ltr">200+</strong><div class="cut-box">${cut('star')}</div><p>${t('فيديو منذ أغسطس 2026، وهذه عشرون منها.', 'videos since August 2026. These are twenty of them.')}</p></div>` : '');
   if (cat === 'all') wall.insertBefore(wall.lastElementChild, wall.children[wall.children.length - 2]); // the count stands in the middle of the last row
-  if (touch) $$('.pola', wall).forEach(x => near.observe(x)); watchCuts();
+  if (touch) $$('.pola', wall).forEach(x => near.observe(x)); watchCuts(); paintHearts();
 }
 function play(b) {
   if (b === live) return; if (live) { live.classList.remove('live'); $('video', live)?.remove() } live = b; if (!b) return; b.classList.add('live'); const w = byId(b.dataset.id);
   if (!w.yt && !calm) $('.ph', b).append(Object.assign(document.createElement('video'), { src: `work/${w.id}-loop.mp4`, muted: true, loop: true, playsInline: true, autoplay: true }));
 }
+/* ---------- hearts: one for each device. The server only tells a count once it reaches ten ---------- */
+const HEARTS = location.hostname === 'localhost' ? 'http://localhost:4180/' : 'https://portfolio-hearts.portfolio-hearts.workers.dev/'; // empty: the site has no hearts
+const read = k => { try { return new Set(JSON.parse(store.get(k)) || []) } catch { return new Set() } }, save = (k, s) => store.set(k, JSON.stringify([...s]));
+const loved = read('p4-loved'), unsent = read('p4-unsent'), wait = {}; let counts = {}, device = store.get('p4-device');
+const HEART = '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon class="back" points="84,-1 64,-2 53,7 26,-4 10,8 -3,21 -1,53 11,64 44,100 52,100 88,68 102,46 104,23"/><polygon class="back" points="88,4 60,-3 53,10 29,0 9,6 -3,21 -1,51 10,69 46,105 53,104 88,66 102,48 100,18"/><polygon class="back" points="86,2 64,-4 50,6 28,0 8,4 -3,24 1,49 11,68 41,101 50,99 86,67 100,48 103,21"/><polygon class="face" points="51,29 44,15 30,8 15,13 6,27 9,44 19,60 33,76 48,92 64,78 81,61 92,43 93,25 82,11 66,8 56,17"/><polygon class="fold" points="51,29 56,17 66,8 82,11 93,25 92,43 81,61 64,78 48,92"/></svg>'; // a folded paper heart on a hand-cut backing
+const heart = (w, big) => HEARTS ? `<button type="button" class="heart${big ? ' big' : ''}" data-love="${w.id}">${HEART}<span class="n"></span></button>` : '';
+function paintHearts(id) {
+  $$(id ? `[data-love="${id}"]` : '[data-love]').forEach(b => {
+    const w = byId(b.dataset.love), n = counts[w.id], big = b.classList.contains('big');
+    b.setAttribute('aria-pressed', loved.has(w.id)); b.setAttribute('aria-label', `${t('أعجبني', 'Love it')}: ${t(w.ar, w.en)}${n ? `, ${n}` : ''}`);
+    $('.n', b).textContent = [big ? t('أعجبني', 'Love it') : '', n || ''].filter(Boolean).join('  ');
+  });
+}
+async function sendHeart(id) {
+  if (!device) store.set('p4-device', device = crypto.randomUUID());
+  const on = loved.has(id);
+  try {
+    const r = await fetch(HEARTS, { method: 'POST', body: JSON.stringify({ film: id, device, on }), keepalive: true }); if (!r.ok) return;
+    const { n } = await r.json(); if (on !== loved.has(id)) return; // pressed again meanwhile, that press sends its own
+    unsent.delete(id); save('p4-unsent', unsent); counts[id] = n; paintHearts(id);
+  } catch {} // no connection: it stays in the list and goes out on the next visit
+}
+function love(b) {
+  const id = b.dataset.love, on = !loved.has(id); on ? loved.add(id) : loved.delete(id); unsent.add(id); save('p4-loved', loved); save('p4-unsent', unsent);
+  if (counts[id]) counts[id] += on ? 1 : -1; paintHearts(id); clearTimeout(wait[id]); wait[id] = setTimeout(sendHeart, 350, id);
+  if (on && !calm) {
+    b.insertAdjacentHTML('beforeend', `<span class="bits" aria-hidden="true">${[8, 62, 118, 176, 236, 300].map((a, i) => `<i style="--a:${a}deg;--l:${i % 2 ? 30 : 40}px"></i>`).join('')}</span>`);
+    const bits = b.lastElementChild; setTimeout(() => bits.remove(), 600);
+  }
+}
+if (HEARTS) { fetch(HEARTS).then(r => r.ok ? r.json() : {}).then(c => { counts = { ...c, ...counts }; paintHearts() }).catch(() => {}); unsent.forEach(sendHeart) }
+
 const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) play(e.target); else if (e.target === live) play(null) }), { rootMargin: '-42% 0px -42% 0px' });
 wall.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') play(e.target.closest('.pola')) });
 wall.addEventListener('pointerleave', () => { if (!touch) play(null) }); wall.addEventListener('focusin', e => play(e.target.closest('.pola')));
-wall.onclick = e => { const b = e.target.closest('.pola'); if (b) open(byId(b.dataset.id), shown()) };
+wall.onclick = e => { const h = e.target.closest('.heart'); if (h) return love(h); const b = e.target.closest('.pola'); if (b) open(byId(b.dataset.id), shown()) };
 $('#filters').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; drawWork(); $(`[data-cat=${cat}]`).focus({ preventScroll: true }) } };
 
 /* ---------- services, clients ---------- */
@@ -114,9 +146,10 @@ const dlg = $('#case'), film = $('#film'); let list = films, cur = null;
 function open(w, from) {
   cur = w; list = from; play(null); film.className = `film${w.yt ? ' wide' : ''}`;
   film.innerHTML = w.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.yt}?autoplay=1&rel=0" title="${t(w.ar, w.en)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>` : `<video src="work/${w.id}.mp4" poster="work/${w.id}.jpg" controls playsinline autoplay></video>`;
-  $('#ct').textContent = t(w.ar, w.en); $('#cw').textContent = `${w.client}  ${time(w.dur)}`; $('#cd').textContent = t(w.dar, w.den); if (!dlg.open) dlg.showModal();
+  $('#ct').textContent = t(w.ar, w.en); $('#cw').textContent = `${w.client}  ${time(w.dur)}`; $('#cd').textContent = t(w.dar, w.den); $('#love').innerHTML = heart(w, true); paintHearts(w.id); if (!dlg.open) dlg.showModal();
 }
 const step = n => open(list[(list.indexOf(cur) + n + list.length) % list.length], list);
+$('#love').onclick = e => { const h = e.target.closest('.heart'); if (h) love(h) };
 $('#next').onclick = () => step(1); $('#prev').onclick = () => step(-1); $('#shut').onclick = () => dlg.close();
 dlg.addEventListener('close', () => { if (!dlg.open) film.innerHTML = '' });
 
