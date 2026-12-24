@@ -36,7 +36,7 @@ pick.addEventListener('dblclick', () => { Object.assign(box, { x: 0, y: 0, s: 1 
 // the figure in the box: 48 pictures of one full turn, drawn 12 times a second like stop motion
 if (!calm) (async () => {
   const c = $('#spin'), g = c.getContext('2d'); if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
-  const shots = await Promise.all(Array.from({ length: 48 }, async (_, i) => { const m = new Image(); m.src = `cut/spin/${String(i).padStart(2, '0')}.webp?v=2`; await m.decode(); return m })).catch(() => null); if (!shots) return;
+  const shots = await Promise.all(Array.from({ length: 48 }, async (_, i) => { const m = new Image(); m.src = `cut/spin/${String(i).padStart(2, '0')}.webp?v=3`; await m.decode(); return m })).catch(() => null); if (!shots) return;
   let f = 0, on = false; new IntersectionObserver(es => on = es.at(-1).isIntersecting).observe(c);
   const draw = () => { g.clearRect(0, 0, 440, 904); g.drawImage(shots[f], 0, 0) }; draw(); pick.classList.add('spin');
   setInterval(() => { if (on) { f = (f + 1) % 48; draw() } }, 1000 / 12);
