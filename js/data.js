@@ -87,12 +87,48 @@ export const COUNTRIES=[
     "name": "Dr. Shimaa Hamdy",
     "w": 101,
     "h": 79
+   },
+   {
+    "id": "ryadah",
+    "name": "Ryadah Media Group",
+    "w": 150,
+    "h": 71
+   },
+   {
+    "id": "agile",
+    "name": "Agile Marketing Agency",
+    "w": 106,
+    "h": 72
+   },
+   {
+    "id": "sic",
+    "name": "SIC Marketing Solutions",
+    "w": 92,
+    "h": 68
+   },
+   {
+    "id": "abas",
+    "name": "ABAS Clinic",
+    "w": 140,
+    "h": 36
+   },
+   {
+    "id": "film-festival",
+    "name": "Saudi Film Festival",
+    "w": 142,
+    "h": 57
+   },
+   {
+    "id": "cinema",
+    "name": "Cinema Association, Saudi Arabia",
+    "w": 104,
+    "h": 61
    }
   ]
  },
  {
   "ar": "الإمارات",
-  "en": "United Arab Emirates",
+  "en": "UAE",
   "clients": [
    {
     "id": "alkhajeh",
@@ -129,6 +165,12 @@ export const COUNTRIES=[
     "name": "Fatima Alhammadi Design Firm",
     "w": 108,
     "h": 84
+   },
+   {
+    "id": "mai",
+    "name": "Mai Alnajjar Boutique",
+    "w": 118,
+    "h": 59
    }
   ]
  },
@@ -165,6 +207,24 @@ export const COUNTRIES=[
     "name": "Resala",
     "w": 112,
     "h": 54
+   },
+   {
+    "id": "rgs",
+    "name": "RGS Energy",
+    "w": 84,
+    "h": 84
+   },
+   {
+    "id": "farida",
+    "name": "Farida Estate",
+    "w": 128,
+    "h": 46
+   },
+   {
+    "id": "scaleup",
+    "name": "Scale Up",
+    "w": 146,
+    "h": 34
    }
   ]
  },
@@ -182,17 +242,6 @@ export const COUNTRIES=[
 ];
 
 export const WORKS=[
- {
-  "id": "raketbe-services",
-  "cat": "motion",
-  "ar": "لكل خدمة استراتيجية",
-  "en": "A strategy for every service",
-  "client": "Raketbe",
-  "dar": "ريل موشن جرافيك بمجسمات واقعية، من سلسلة راكتبي للعيادات.",
-  "den": "Motion graphics reel with realistic props, from Raketbe's series for clinics.",
-  "accent": "#FBAF40",
-  "dur": 65
- },
  {
   "id": "dalia",
   "cat": "ai",
@@ -227,18 +276,6 @@ export const WORKS=[
   "dur": 45
  },
  {
-  "id": "agamy-australia",
-  "yt": "MbAHUiw9PNM",
-  "cat": "youtube",
-  "ar": "اختراعات أستراليا",
-  "en": "I Learned What Australia Invented",
-  "client": "Omar Agamy",
-  "dar": "حلقة يوتيوب ترفيهية عن الاختراعات التي خرجت من أستراليا.",
-  "den": "An entertaining YouTube episode about inventions that came from Australia.",
-  "accent": "#C8262B",
-  "dur": 377
- },
- {
   "id": "agamy-india",
   "yt": "BLIxnLzEay8",
   "cat": "youtube",
@@ -251,17 +288,6 @@ export const WORKS=[
   "dur": 867
  },
  {
-  "id": "chemzar",
-  "cat": "ai",
-  "ar": "كيمزار 3D",
-  "en": "Chemzar in 3D",
-  "client": "First Investment Company",
-  "dar": "فيلم 3D يشرح طريقة عمل مبيد فطري داخل النبات.",
-  "den": "A 3D film that shows how a fungicide works inside the plant.",
-  "accent": "#FBAF40",
-  "dur": 56
- },
- {
   "id": "yana",
   "cat": "brand",
   "ar": "Chef’s Recap",
@@ -271,17 +297,6 @@ export const WORKS=[
   "den": "Close kitchen shots for an Asian and Peruvian restaurant.",
   "accent": "#FCDC5C",
   "dur": 27
- },
- {
-  "id": "rania-hologram",
-  "cat": "ai",
-  "ar": "هولوجرام في كف الدكتورة",
-  "en": "A hologram in the doctor’s palm",
-  "client": "Dr. Rania Saudy",
-  "dar": "جزيئات متحركة متتبّعة على حركة اليد.",
-  "den": "Animated molecules tracked to the movement of her hands.",
-  "accent": "#A8C8E8",
-  "dur": 63
  },
  {
   "id": "bigo",
@@ -304,17 +319,6 @@ export const WORKS=[
   "den": "Coverage of the aesthetic medicine conference in Riyadh.",
   "accent": "#FCDC5C",
   "dur": 54
- },
- {
-  "id": "raketbe-ep08",
-  "cat": "motion",
-  "ar": "تشخيص تسويقي، الحلقة 8",
-  "en": "Marketing diagnosis, episode 8",
-  "client": "Raketbe",
-  "dar": "حلقة كاملة بحركة كاميرا واحدة من غير قطع.",
-  "den": "A full episode in one continuous camera move.",
-  "accent": "#C8262B",
-  "dur": 61
  },
  {
   "id": "artista",
@@ -350,28 +354,6 @@ export const WORKS=[
   "dur": 42
  },
  {
-  "id": "medical-world",
-  "cat": "medical",
-  "ar": "فحوصات القلب",
-  "en": "Heart check-ups",
-  "client": "Medical World Polyclinic",
-  "dar": "توعية طبية مع الدكتور ولقطات توضيحية.",
-  "den": "Health awareness with the doctor and illustrative shots.",
-  "accent": "#A8C8E8",
-  "dur": 58
- },
- {
-  "id": "tron",
-  "cat": "ai",
-  "ar": "براند ترون",
-  "en": "The Tron brand",
-  "client": "First Investment Company",
-  "dar": "عرض مجموعة الأسمدة على جرافيك زجاجي.",
-  "den": "A fertilizer range presented on glass graphics.",
-  "accent": "#C8262B",
-  "dur": 74
- },
- {
   "id": "lobna",
   "cat": "medical",
   "ar": "تعريف د. لبنى أحمد",
@@ -383,31 +365,75 @@ export const WORKS=[
   "dur": 48
  },
  {
-  "id": "alanoud",
-  "cat": "brand",
-  "ar": "نصيحة قانونية",
-  "en": "Legal advice",
-  "client": "Alanoud Albreiki Law Firm",
-  "dar": "ريل قصير مع خاتمة متحركة للوجو.",
-  "den": "A short reel with an animated logo ending.",
-  "accent": "#FBAF40",
-  "dur": 19
+  "id": "glam-tooth",
+  "cat": "medical",
+  "ar": "مصدر ألم السن",
+  "en": "Where the toothache comes from",
+  "client": "Glam Clinic",
+  "dar": "شرح الطبيب بمجسمات أسنان واقعية تظهر فوقه وتشرح كل سبب.",
+  "den": "The doctor explains each cause of pain with realistic tooth models.",
+  "accent": "#A8C8E8",
+  "dur": 40
  },
  {
-  "id": "velaro",
+  "id": "coffee-iron",
+  "cat": "medical",
+  "ar": "القهوة والحديد",
+  "en": "Coffee and iron",
+  "client": "Medical World Polyclinic",
+  "dar": "توعية عن تأثير القهوة على مخزون الحديد، بمشاهد سينمائية وموشن.",
+  "den": "Health awareness on how coffee affects iron, with cinematic shots and motion.",
+  "accent": "#C8262B",
+  "dur": 55
+ },
+ {
+  "id": "raketbe-switch",
+  "cat": "motion",
+  "ar": "قبل ما تغيّر الشركة",
+  "en": "Before you switch agencies",
+  "client": "Raketbe",
+  "dar": "موشن جرافيك كامل عن الأسئلة التي تسبق تغيير شركة التسويق.",
+  "den": "Full motion graphics on what to ask before changing your marketing agency.",
+  "accent": "#FBAF40",
+  "dur": 65
+ },
+ {
+  "id": "mai-winter",
   "cat": "brand",
-  "ar": "مشروع تشطيب داخلي",
-  "en": "Interior finishing project",
-  "client": "Velaro",
-  "dar": "عرض مشروع من الصور الثابتة بحركة وانتقالات.",
-  "den": "A project presented from still photos with movement and transitions.",
+  "ar": "مجموعة الشتاء",
+  "en": "Winter collection",
+  "client": "Mai Boutique",
+  "dar": "إعلان عطور وملمّع شفاه يذوب عنها الثلج في لقطات قريبة.",
+  "den": "A perfume and lip gloss ad where ice and snow melt off the products.",
   "accent": "#A8C8E8",
-  "dur": 20
+  "dur": 22
+ },
+ {
+  "id": "mai-khayal",
+  "cat": "brand",
+  "ar": "عطر خيال",
+  "en": "Khayal perfume",
+  "client": "Mai Boutique",
+  "dar": "إعلان عطر بإضاءة سينمائية ولقطات بطيئة.",
+  "den": "A perfume ad with cinematic light and slow shots.",
+  "accent": "#FCDC5C",
+  "dur": 18
+ },
+ {
+  "id": "mai-eyeliner",
+  "cat": "brand",
+  "ar": "آيلاينر مي",
+  "en": "Mai eyeliner",
+  "client": "Mai Boutique",
+  "dar": "إعلان منتج بلقطات ماكرو وحبر يتحرك في الماء.",
+  "den": "A product ad with macro shots and ink moving through water.",
+  "accent": "#FBAF40",
+  "dur": 16
  }
 ];
 
 // order of the works that orbit the light
-export const ORBIT=["raketbe-services","dalia","bigo","agamy-india","glam","chemzar","alkhajeh","rania-hologram","agamy-australia","artista","saam","rania-national","raketbe-ep08","yana"];
+export const ORBIT=["dalia","bigo","glam","alkhajeh","mai-winter","agamy-india","artista","saam","rania-national","mai-khayal","yana","glam-tooth","raketbe-switch","mai-eyeliner","coffee-iron","eid-etihad","lobna"];
 
 export const JOBS=[
  {

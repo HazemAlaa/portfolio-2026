@@ -58,12 +58,12 @@ const drawName = () => { const one = `<span>${t('حازم علاء الدين', 
 /* ---------- work ---------- */
 const CATS = { all: ['الكل', 'All'], motion: ['موشن جرافيك', 'Motion'], ai: ['ذكاء اصطناعي و3D', 'AI and 3D'], medical: ['طبي', 'Medical'], brand: ['شركات وبراندات', 'Brands'], youtube: ['يوتيوب', 'YouTube'] };
 const order = [...ORBIT, ...WORKS.map(w => w.id).filter(i => !ORBIT.includes(i))].map(byId), tall = order.filter(w => !w.yt), wide = order.filter(w => w.yt);
-const films = [...tall.slice(0, 5), wide[0], ...tall.slice(5, 11), wide[1], ...tall.slice(11)], wall = $('#wall'); let cat = 'all', live = null;
+const films = [...tall.slice(0, 5), ...wide, ...tall.slice(5)], wall = $('#wall'); let cat = 'all', live = null;
 const shown = () => films.filter(w => cat === 'all' || w.cat === cat), TILT = [-3.2, 2.1, -1.4, 3, -2.3, 1.6, -3.6, 2.6];
 function drawWork() {
   live = null; $('#filters').innerHTML = Object.entries(CATS).map(([k, v]) => `<button type="button" data-cat="${k}" aria-pressed="${k === cat}">${t(...v)}</button>`).join('');
   wall.innerHTML = shown().map((w, i) => `<div class="pola${w.yt ? ' wide' : ''}${i % 4 === 1 ? ' tape' : ''}" data-id="${w.id}" style="--r:${TILT[i % 8] * (w.yt ? .5 : 1)}deg;--t:${TILT[(i + 3) % 8] * 2}deg"><button type="button" class="card"><span class="ph"><img src="work/${w.id}.jpg" alt="" loading="lazy"></span><b>${t(w.ar, w.en)}</b><small>${w.client}</small></button>${heart(w)}</div>`).join('')
-    + (cat === 'all' ? `<div class="more"><strong dir="ltr">200+</strong><div class="cut-box">${cut('star')}</div><p>${t('فيديو منذ أغسطس 2026، وهذه عشرون منها.', 'videos since August 2026. These are twenty of them.')}</p></div>` : '');
+    + (cat === 'all' ? `<div class="more"><strong dir="ltr">200+</strong><div class="cut-box">${cut('star')}</div><p>${t('فيديو منذ أغسطس 2026، وهنا مختارات من أعمالي.', 'videos since August 2026. Here is a selection of my work.')}</p></div>` : '');
   if (cat === 'all') wall.insertBefore(wall.lastElementChild, wall.children[wall.children.length - 2]); // the count stands in the middle of the last row
   if (touch) $$('.pola', wall).forEach(x => near.observe(x)); watchCuts(); paintHearts();
 }
@@ -117,12 +117,14 @@ const DOES = [
   ['sounding', 'الصوت', 'Sound', 'تنقية ومؤثرات ومكساج لسماعات الموبايل.', 'Clean-up, effects and a mix made for phones.', 'تنقية ومؤثرات ومكساج', 'Clean-up, effects, mix'],
 ], COPIES = { cutting: 2, moving: 4, grading: 2, solid: 1, sounding: 36 };
 const drawDoes = () => $('#does').innerHTML = DOES.map(([k, ar, en, dar, den, sar, sen]) => `<li><h3 class="fx ${k}" aria-label="${t(ar, en)}">${Array.from({ length: COPIES[k] }, (_, i) => `<span aria-hidden="true" style="--i:${i}">${t(ar, en)}</span>`).join('')}</h3><p class="long">${t(dar, den)}</p><p class="short">${t(sar, sen)}</p></li>`).join('');
-const drawClients = () => $('#lands').innerHTML = COUNTRIES.map(c => `<section class="land"><h3>${use('key')}${t(c.ar, c.en)}</h3>${c.clients[0].photo
-  ? `<div class="one"><img src="logos/${c.clients[0].id}.jpg" alt="" loading="lazy">${c.clients[0].name}</div>`
-  : `<ul class="logos">${c.clients.map(k => `<li><img src="logos/${k.id}.png" width="${k.w}" height="${k.h}" alt="${k.name}" loading="lazy"></li>`).join('')}</ul>`}</section>`).join('');
+// the countries side by side, then every client in one group; the client with a photo takes the middle of a row (26th place)
+const ALL = COUNTRIES.flatMap(c => c.clients), FACES = ALL.filter(k => k.photo), LOGOS = ALL.filter(k => !k.photo); LOGOS.splice(25, 0, ...FACES);
+const drawClients = () => $('#lands').innerHTML = `<ul class="lands">${COUNTRIES.map(c => `<li>${t(c.ar, c.en)}</li>`).join('')}</ul><ul class="logos">${LOGOS.map(k => k.photo
+  ? `<li class="one"><img src="logos/${k.id}.jpg" alt="" loading="lazy">${k.name}</li>`
+  : `<li><img src="logos/${k.id}.png" width="${k.w}" height="${k.h}" alt="${k.name}" loading="lazy"></li>`).join('')}</ul>`;
 
 /* ---------- the ring of films: turns by itself, drag to throw it, click to open ---------- */
-const RING = ['raketbe-services', 'eid-etihad', 'dalia', 'bigo', 'yana', 'chemzar'].map(byId), ring = $('#ring'), orbit = $('#orbit');
+const RING = ['raketbe-switch', 'eid-etihad', 'dalia', 'bigo', 'yana', 'mai-winter'].map(byId), ring = $('#ring'), orbit = $('#orbit');
 let ang = 0, vel = 0, held = false, moved = 0, ringOn = false, last = 0, goal = null; const TURN = calm ? 0 : -.016;
 const drawRing = () => ring.innerHTML = RING.map((w, i) => `<button type="button" class="poster" data-id="${w.id}" style="--i:${i}" aria-label="${t(w.ar, w.en)}, ${w.client}"><img src="work/${w.id}.jpg" alt="" loading="lazy" draggable="false"><i></i></button>`).join('');
 const spinRing = now => {
@@ -146,7 +148,7 @@ const dlg = $('#case'), film = $('#film'); let list = films, cur = null;
 function open(w, from) {
   cur = w; list = from; play(null); film.className = `film${w.yt ? ' wide' : ''}`;
   film.innerHTML = w.yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${w.yt}?autoplay=1&rel=0" title="${t(w.ar, w.en)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>` : `<video src="work/${w.id}.mp4" poster="work/${w.id}.jpg" controls playsinline autoplay></video>`;
-  $('#ct').textContent = t(w.ar, w.en); $('#cw').textContent = `${w.client}  ${time(w.dur)}`; $('#cd').textContent = t(w.dar, w.den); $('#love').innerHTML = heart(w, true); paintHearts(w.id); if (!dlg.open) dlg.showModal();
+  $('#ct').textContent = t(w.ar, w.en); $('#cw').innerHTML = `<span>${w.client}</span><span>${time(w.dur)}</span>`; $('#cd').textContent = t(w.dar, w.den); $('#love').innerHTML = heart(w, true); paintHearts(w.id); if (!dlg.open) dlg.showModal();
 }
 const step = n => open(list[(list.indexOf(cur) + n + list.length) % list.length], list);
 $('#love').onclick = e => { const h = e.target.closest('.heart'); if (h) love(h) };
